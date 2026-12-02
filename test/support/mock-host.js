@@ -105,6 +105,9 @@ export async function createMockHost(options = {}) {
   let closed = false
 
   const calls = {
+    /** `GET /?token=` 浏览器会话登录次数（长期 cookie 的来源）。 */
+    index: 0,
+    /** `GET /connect?token=` API 会话登录次数（一次性 socket 凭据）。 */
     connect: 0,
     api: [],
     mux: 0,
@@ -157,8 +160,35 @@ export async function createMockHost(options = {}) {
       if (handled) return
     }
 
-    // 1) 探活页面：必须带 dsh 标记，否则 probePage 判定 not-dsh
+    // 1) 根路径：带 ?token= 是登录换 cookie（真 dsh 返回 303），不带是探活页面
     if (req.method === 'GET' && url.pathname === '/') {
+      if (url.searchParams.has('token')) {
+        calls.index += 1
+        // indexStatus：模拟「远端没有浏览器登录入口」（挂载错位、无前端静态站）
+        if (options.indexStatus) {
+          res.writeHead(options.indexStatus, { 'content-type': 'text/plain' }).end('no index exchange')
+          return
+        }
+        if (url.searchParams.get('token') !== token) {
+          res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' }).end('<p>dsh web authentication required</p>')
+          return
+        }
+        // indexNoCookie：换了但不下发 cookie（真 dsh 不会这样，留作契约漂移探针）
+        if (options.indexNoCookie) {
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('<title>dsh</title>')
+          return
+        }
+        expired = false
+        serial += 1
+        const value = `mock-${serial}`
+        issued.add(value)
+        res.writeHead(303, {
+          location: './',
+          'set-cookie': `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Strict`,
+        })
+        res.end()
+        return
+      }
       const body = options.pageBody ?? '<!doctype html><title>dsh</title><div>dsh web</div>'
       res.writeHead(200, {
         'content-type': options.pageType ?? 'text/html; charset=utf-8',

@@ -60,8 +60,10 @@ test('探活全链路：换 cookie、拉 session/list、读 baseline 注册表',
     false,
     '插件发出的信封不符合 dsh 契约',
   )
-  // baseline 走独立的一次性 cookie（stream.js 的既定策略），所以首轮探活换两次
-  assert.equal(mock.calls.connect, 2, '首轮探活：主 cookie + baseline 专用 cookie')
+  // 首轮探活：一次浏览器会话登录换来长期 cookie，baseline 共用它，不再各换一张
+  assert.equal(result.cookie.kind, 'browser', '长期凭据应是浏览器会话 cookie')
+  assert.equal(mock.calls.index, 1, '首轮探活应走 GET /?token= 登录')
+  assert.equal(mock.calls.connect, 0, '有长期 cookie 时 socket 不该再换 API cookie')
 })
 
 test('cookie 复用与 401 自愈：失效后只重换一次就恢复', async (t) => {
@@ -71,19 +73,21 @@ test('cookie 复用与 401 自愈：失效后只重换一次就恢复', async (t
   const first = await probeHost(mock.host(), { timeoutMs: 3000 })
   assert.equal(first.cookieRefreshed, true)
 
-  const beforeReuse = mock.calls.connect
+  const beforeReuse = { index: mock.calls.index, connect: mock.calls.connect }
   const reused = await probeHost(mock.host({ cookie: first.cookie }), { timeoutMs: 3000 })
   assert.equal(reused.ok, true)
   assert.equal(reused.cookieRefreshed, false, 'cookie 有效时不应重复换')
-  assert.equal(mock.calls.connect - beforeReuse, 1, '复用轮只换 baseline 的专用 cookie')
+  assert.equal(mock.calls.index - beforeReuse.index, 0, '复用轮不该重新登录')
+  assert.equal(mock.calls.connect - beforeReuse.connect, 0, '复用轮不该换 socket 凭据')
 
   // cookie 到期：下一次 list 401 → 探活内部换 cookie 并重试一次
   mock.expireCookie()
-  const beforeHeal = mock.calls.connect
+  const beforeHeal = { index: mock.calls.index, connect: mock.calls.connect }
   const healed = await probeHost(mock.host({ cookie: reused.cookie }), { timeoutMs: 3000 })
   assert.equal(healed.ok, true, healed.message)
   assert.equal(healed.cookieRefreshed, true, '401 后应换 cookie 并重试')
-  assert.equal(mock.calls.connect - beforeHeal, 2, '自愈：重换主 cookie + baseline 专用 cookie')
+  assert.equal(mock.calls.index - beforeHeal.index, 1, '自愈：重新走一次浏览器登录')
+  assert.equal(mock.calls.connect - beforeHeal.connect, 0, '自愈不该顺带换 socket 凭据')
 })
 
 test('分页契约：beforeSeq 排他上界 + turnWindow，能一路翻到最早', async (t) => {

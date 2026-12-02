@@ -1,4 +1,4 @@
-# dsh-multihost
+# dsh-remote
 
 把多台 dsh 聚合成**一个前端**：本机 + 各远端的工作区/会话归纳在同一个官方侧栏里，执行始终在远端。走 HTTP/TLS 直连，不需要 SSH 隧道。
 
@@ -25,7 +25,7 @@
 ### 从 GitHub 安装（推荐）
 
 1. 打开 DSH Desktop → 侧栏 **插件** → 右上 **添加插件**
-2. 输入仓库地址 `https://github.com/observer130/dsh-multihost`，点 **安装**
+2. 输入仓库地址 `https://github.com/yuekai/dsh-remote`，点 **安装**
 3. 装完点 **立即启用**（插件卡片上的开关也行）；侧栏出现「本机 / 远端主机」分组即已生效
 
 ### 从仓库目录（开发用）
@@ -40,7 +40,7 @@
 
 ### 从旧名升级
 
-包名由 `dsh-peerbar` 改为 `dsh-multihost`，版本从 `0.1.0` 重新起算。宿主按包名索引插件，**不能原地升级**：
+包名由 `dsh-peerbar` 改为 `dsh-remote`，版本从 `0.1.0` 重新起算。宿主按包名索引插件，**不能原地升级**：
 先在「插件」页删掉旧版，再用上面的仓库地址重装。
 
 Host 登记表会自动从 `~/.dsh/dsh-peerbar.json` 读回，首次保存后写到 `~/.dsh/dsh-multihost.json`，

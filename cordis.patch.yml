@@ -1,6 +1,6 @@
 - insert:
     - id: multihost
-      name: dsh-multihost
+      name: dsh-remote
       config:
         probeIntervalMs: 5000
         requestTimeoutMs: 8000

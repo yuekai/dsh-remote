@@ -7,6 +7,7 @@
 - **是什么**：一个 DeepSeek Harness（dsh）插件，**聚合多个 dsh 前端**：在官方侧栏那一列里列出本机 + 多台远端（nv50 / m50）的工作区与会话，点远端会话由官方中栏渲染、执行留在远端。需求以 `docs/意图.md` 为准（冻结），实现见 `docs/架构.md`。
 - **技术栈**：纯 JavaScript ESM，**无构建步骤**，目标零第三方依赖。宿主半跑在 Node，客户端半是浏览器 `__ModuleLoader__` bundle。
 - **两半结构**：`lib/index.js` 宿主半（注册路由、探活、拉取远端快照、缓存）；`lib/client.js` 客户端半（投影进官方 store、合成 SessionBinding、`settings.section`）。两半之间只通过同源 HTTP/WS 通信。
+- **内部标识沿用上游**：路由前缀、虚拟 ID、`__multihost*` 字段与 `dsh-multihost.json` 等内部名跟随上游的 `multihost`；只有包名 / client bundle id / `cordis.patch.yml` 的 `name` 是 `dsh-remote`。两套名字不要互相对齐，否则每次合并上游都会返工，还会把本地已存状态弄丢。
 
 ## 架构不变量
 
@@ -31,7 +32,7 @@
 兼容性只有 `engines.dsh` 一处声明：文档不记宿主的具体版本号，常规升级（含 `-rc`）不产生文档改动，
 宿主版本现查即可。只有出现不兼容时才动这个范围，并同步引用它的那几处（README、本文件、插件规范文首）。
 
-装插件**只能走桌面版 UI**：侧栏「插件」→ 标题旁箭头 → 安装第三方插件 → 填 `/home/nwj/Projects/dsh-peerbar`。任何 `dsh plugin --profile desktop ...` 都会报 `profile "desktop" is managed exclusively by the Electron application`。
+装插件**只能走桌面版 UI**：侧栏「插件」→ 标题旁箭头 → 安装第三方插件 → 填 `/home/nwj/Projects/dsh-remote`。任何 `dsh plugin --profile desktop ...` 都会报 `profile "desktop" is managed exclusively by the Electron application`。
 
 ## 命令
 
@@ -49,7 +50,7 @@ export DSH_DESKTOP_NODE_EXECUTABLE=/opt/dsh-desktop-linux-bin/deepseek-harness
 $RT/bin/node /opt/dsh-desktop-linux-bin/resources/app/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js --version
 
 $RT/bin/node /opt/dsh-desktop-linux-bin/resources/app/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js \
-  --profile web --dump-config | grep -A4 'dsh-multihost'
+  --profile web --dump-config | grep -A4 'dsh-remote'
 
 # 打自己的路由（端口随机：ss -ltnp | grep deepseek-harness，或页面 console 里读 location.origin）
 curl -i "http://127.0.0.1:<port>/dsh-multihost/api/state"
@@ -192,8 +193,8 @@ node scripts/panel-check.mjs        # 派生面板：远端文档预览 + 自动
 - 断言包含：工作区行 / 会话行数量、会话行缩进、远端标签、正文消息数、console error 必须为 0。
 - **改完必须自己看图**（Read 图片），确认视觉与原生一致，再决定下一步。
 - 宿主半改动要重启 `dev-server.sh`；客户端改动刷新页面即可（脚本每次新开页面）。
-- `dev-server.sh` 每次启动会把测试 profile 的 `node_modules/dsh-multihost` 软链重指到**当前工作树**；
-  没有这一步，复制来的 profile 会去加载 `/home/nwj/Projects/dsh-peerbar`，自检绿了也没验证本次改动。
+- `dev-server.sh` 每次启动会把测试 profile 的 `node_modules/dsh-remote` 软链重指到**当前工作树**；
+  没有这一步，复制来的 profile 会去加载 `/home/nwj/Projects/dsh-remote`，自检绿了也没验证本次改动。
 
 ## 边界
 

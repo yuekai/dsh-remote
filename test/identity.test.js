@@ -42,8 +42,8 @@ test('虚拟 ID 可往返，rawId 里允许冒号', () => {
 })
 
 test('workspaceName 取 basename，未知 cwd 有兜底', () => {
-  assert.equal(workspaceName('/home/nwj/Projects/dsh-multihost'), 'dsh-multihost')
-  assert.equal(workspaceName('/home/nwj/Projects/dsh-multihost/'), 'dsh-multihost')
+  assert.equal(workspaceName('/home/nwj/Projects/dsh-remote'), 'dsh-remote')
+  assert.equal(workspaceName('/home/nwj/Projects/dsh-remote/'), 'dsh-remote')
   assert.equal(workspaceName('(unknown)'), '(unknown)')
   assert.equal(workspaceName('/'), '/')
 })

@@ -1,4 +1,4 @@
-# dsh-peerbar
+# dsh-remote
 
 把多台 dsh 聚合成**一个前端**：本机 + 各远端的工作区/会话归纳在同一个官方侧栏里，执行始终在远端。走 HTTP/TLS 直连，不需要 SSH 隧道。
 
@@ -25,7 +25,7 @@
 ### 从 GitHub 安装（推荐）
 
 1. 打开 DSH Desktop → 侧栏 **插件** → 右上 **添加插件**
-2. 输入仓库地址 `https://github.com/observer130/dsh-peerbar`，点 **安装**
+2. 输入仓库地址 `https://github.com/yuekai/dsh-remote`，点 **安装**
 3. 装完点 **立即启用**（插件卡片上的开关也行）；侧栏出现「本机 / 远端主机」分组即已生效
 
 ### 从仓库目录（开发用）

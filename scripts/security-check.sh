@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dsh-peerbar 安全验收（P0-5 / T1-4）
+# dsh-remote 安全验收（P0-5 / T1-4）
 #
 # 只做负向断言，不写任何数据。用法：
 #   scripts/security-check.sh                      # 自动找本机端口
@@ -28,7 +28,7 @@ if [ -z "$BASE" ]; then
 fi
 
 if [ -z "$BASE" ]; then
-  say "找不到运行中的 dsh-peerbar（先启动 DSH Desktop，或显式传 base URL）"
+  say "找不到运行中的 dsh-remote（先启动 DSH Desktop，或显式传 base URL）"
   exit 1
 fi
 
@@ -37,7 +37,7 @@ say ''
 
 health=$(curl -s -m 5 "$BASE/dsh-peerbar/api/health" || true)
 case "$health" in
-  *'"product":"dsh-peerbar"'*) ok "health 返回 product" ;;
+  *'"product":"dsh-remote"'*) ok "health 返回 product" ;;
   *) bad "health 异常：${health:0:120}" ;;
 esac
 

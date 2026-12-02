@@ -1,4 +1,4 @@
-# dsh-peerbar
+# dsh-remote
 
 Aggregate several dsh instances into **a single frontend**: the workspaces/sessions of this machine plus those of each remote are gathered into the same official sidebar, while execution always stays on the remote. It connects directly over HTTP/TLS; no SSH tunnel is needed.
 
@@ -25,7 +25,7 @@ Aggregate several dsh instances into **a single frontend**: the workspaces/sessi
 ### Install from GitHub (recommended)
 
 1. Open DSH Desktop → **Plugins** in the sidebar → **Add plugin** at the top right
-2. Enter the repository address `https://github.com/observer130/dsh-peerbar` and click **Install**
+2. Enter the repository address `https://github.com/yuekai/dsh-remote` and click **Install**
 3. When installation finishes, click **Enable now** (the switch on the plugin card works too); "This machine / Remote hosts" groups appearing in the sidebar means it has taken effect
 
 ### From the repository directory (for development)
